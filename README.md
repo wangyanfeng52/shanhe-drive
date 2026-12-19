@@ -2,13 +2,17 @@
 
 一路看雪山、江湾、沙脊和秋林。选一辆车，完整跑一圈，或在喜欢的弯道停下来拍照。
 
-[在线驾驶](https://wangyanfeng52.github.io/shanhe-drive/)　·　[下载离线游戏与源码](https://github.com/wangyanfeng52/shanhe-drive/releases/latest)　·　[操作说明](开始前请读.txt)
+[在线驾驶](https://wangyanfeng52.github.io/shanhe-drive/)　·　[保存单文件离线版](https://wangyanfeng52.github.io/shanhe-drive/?save)　·　[下载离线游戏与源码](https://github.com/wangyanfeng52/shanhe-drive/releases/latest)　·　[操作说明](开始前请读.txt)
 
 ![赛里木湖，赤霄 R，选路实景](preview.jpg)
 
 ## 第一次上路
 
 在新版 Chrome 或 Edge 中打开在线版，或解压发布包，双击 `山河驰迹·长途版.html`。运行需要 WebGL 2。游戏使用 Three.js，所有运行资源内嵌在一个网页，离线版不必连接服务器。进度和成绩由浏览器保存在本机。
+
+在线入口会显示下载进度。首次打开从当前站点载入约 13.4 MB 的完整游戏，校验通过再启动。手机建议横屏，如果应用内无法显示三维画面，请复制网址到系统浏览器打开。网络慢时可手动选择备用线路。它通过 jsDelivr 读取同一份 v2.0.0 游戏文件，并核对 SHA-256。启动页不会自行循环重试。
+
+浏览器允许保存网站数据和 Service Worker 时，完整载入一次后可以从本机缓存重新打开。清除缓存、无痕窗口或设备存储不足都可能使离线访问失效。需要长期离线使用，建议点「保存单文件离线版」下载 HTML。也可以直接打开[未经过加载页的游戏](https://wangyanfeng52.github.io/shanhe-drive/game.html)。
 
 选「自由驾驶」，按 **V** 开启观景巡航，按 **C** 切到驾驶座。按油门、刹车、方向或手刹就能接管。驾驶座在高清和超清的宽屏自由驾驶中提供实时后视镜。触屏可以用方向和踏板按钮，暂停菜单也可开启巡航。
 
@@ -47,6 +51,7 @@ node qa/cruise-sim.mjs
 
 安装 Chrome 后，可以运行 `npm test`、`node qa/race.mjs` 和 `node qa/cruise.mjs`。这些测试从本地文件启动，使用浏览器自动化验证操作、计时与巡航。安装 Edge 后也可给 `npm test` 设置环境变量 `CHANNEL=msedge`。画面速度取决于浏览器、设备及画质档。
 
+- 本仓库的 `index.html` 为在线启动页，`sw.js` 在支持的浏览器中缓存启动页和两张风景图，`game.html` 是原样保留的游戏。发布附件内对应的独立网页名为 `山河驰迹·长途版.html`。
 - `src/` 包含三维地形、公路、物理、驾驶座、交通和声音代码。物理计算以 120 Hz 固定时间步长推进。
 - `models/` 和 `assets/` 已含构建所需的 GLB 和 WebP。常规构建无需 Blender。
 - `blender/` 下的脚本在 Blender 5.2.2 中运行过。在项目的工作副本中执行 `blender -b --factory-startup --disable-autoexec --python-exit-code 1 -P blender/sport.py` 可重建双门跑车模型。其余三个脚本为 `luxury.py`、`scenery.py` 和 `botany.py`。脚本会写入对应的模型、工程或纹理，请先保存手工改动。林木渲染完成后可用 `node qa/botany-bake.mjs` 更新远林图集。
