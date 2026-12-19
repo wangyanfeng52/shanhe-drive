@@ -1,0 +1,10 @@
+node_modules/
+*.blend
+*.blend1
+*.mp4
+*.zip
+qa/*.json
+qa/*.png
+qa/*.jpg
+qa/*.html.tmp
+山河驰迹·长途版.html

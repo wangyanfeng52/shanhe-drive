@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src data: blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; worker-src blob:">
+<meta name="theme-color" content="#07141e"><meta name="description" content="驾驶五款原创座驾，跑过赛里木湖、漓江、鸣沙山和皖南四条风景环线。支持自由驾驶、观景巡航和单圈计时。">
+<title>山河驰迹 · 长途版</title><style>__STYLE__</style>
+</head><body>
+<canvas id="screen" aria-label="中国风景公路三维驾驶画面"></canvas>
+<canvas id="cabin" hidden></canvas>
+<div id="menu" hidden>
+ <header><div class="brand">
+ <svg viewBox="0 0 73 46" fill="currentColor" aria-hidden="true"><path fill="#ffcb31" d="M40 4a14 14 0 0 1 24 13l-8-7-5 6z"/><path d="M0 35 23 9l6 6L41 2l32 33H62L41 14l-16 16h-9l9-11-2-2-14 18zM15 39l16-1 14-12-8 12h24l6 5H10z"/></svg>
+ <div><strong>山河驰迹</strong><small>DRIVE CHINA</small></div></div>
+ <div class="tools">
+ <button data-action="help" title="驾驶指南" aria-label="驾驶指南"><i data-i="key"></i><span>驾驶指南</span></button>
+ <button data-action="audio" aria-label="声音" title="声音"></button>
+ <button data-action="settings" aria-label="游戏设置" title="游戏设置"><i data-i="settings"></i></button>
+ <button data-action="full" aria-label="全屏" title="全屏"><i data-i="full"></i></button>
+ </div></header>
+ <main>
+ <div id="region"><i data-i="pin"></i><span id="place"></span></div>
+ <h1 id="route"></h1>
+ <div class="facts"><span><i data-i="road"></i><b id="km"></b></span><span><i data-i="sun"></i><b id="sun"></b></span><span><i data-i="turn"></i><b id="level"></b></span></div>
+ <div class="actions">
+ <div class="mode"><button id="free"><i data-i="wheel"></i>自由驾驶</button><button id="timed"><i data-i="timer"></i>计时挑战</button></div>
+ <button id="start"><span>开始驾驶</span><i data-i="go"></i></button>
+ <div id="underStart"><button data-action="routeMap" id="routeMap"><i data-i="map"></i>路线图<span>·</span><b id="beginLabel">选起点</b></button><span id="record"></span></div>
+ </div>
+ </main>
+ <footer>
+ <nav id="routes" aria-label="选择路线"></nav>
+ <div class="paint">
+  <div id="quick"><button data-action="prevCar" aria-label="上一辆车"><i data-i="prev"></i></button>
+    <button data-action="garage" id="openGarage" title="打开车库 G"><span id="currentCar"></span> <em><i data-i="car"></i>车库</em></button>
+    <button data-action="nextCar" aria-label="下一辆车"><i data-i="next"></i></button>
+  </div>
+  <div id="colors"></div>
+ </div>
+ </footer>
+</div>
+<section id="garage" hidden aria-label="我的车库">
+  <div id="spin"></div>
+  <header><button data-action="exitGarage"><i data-i="left"></i>返回选路</button><div>我的车库 <b id="carNo"></b></div></header>
+  <div class="spec">
+    <div id="carType"></div><h2 id="carName"></h2>
+    <div id="carTech"></div>
+    <div class="nums"><div><strong id="maxSpeed"></strong><small>最高时速 km/h</small></div><div><strong id="accel"></strong><small>零百加速 s</small></div></div>
+    <div id="carColor"><span>车身颜色</span> <b id="colorLabel"></b></div>
+    <div id="swatches"></div>
+    <button class="primary" id="equip" data-action="exitGarage"><i data-i="check"></i>选用此车</button>
+  </div>
+  <div class="orbit"><i data-i="rotate"></i> 拖动查看车身</div>
+  <div id="lineup" aria-label="选择车型"></div>
+</section>
+<div id="hud" hidden>
+ <div id="mirror" hidden></div>
+ <div class="hudtop">
+ <div class="trip"><div><i data-i="pin"></i><strong id="dest"></strong><span id="distance"></span></div>
+ <div class="meter"><b id="progress"></b></div><div id="small"></div><div id="notice" hidden></div></div>
+ <div class="tools">
+ <button data-action="audio" aria-label="声音" title="声音 M"></button>
+ <button data-action="routeMap" title="路线图 N" aria-label="路线图"><i data-i="map"></i></button>
+ <button data-action="camera" title="切换视角 C" aria-label="切换视角"><i data-i="wheel"></i></button>
+ <button data-action="photo" aria-label="拍照模式" title="拍照模式 P"><i data-i="photo"></i></button>
+ <button data-action="pause" aria-label="暂停游戏" title="暂停 Esc"><i data-i="pause"></i></button>
+ </div></div>
+ <div id="timer"></div>
+ <div class="map"><canvas id="map" width="376" height="376"></canvas></div>
+ <div class="dash"><output id="speed"></output><div><span id="gear"></span> km/h</div><div id="rev"></div></div>
+ <div id="touch"><div><button data-key="left" aria-label="左转"><i data-i="left"></i></button><button data-key="right" aria-label="右转"><i data-i="right"></i></button></div>
+ <div><button data-key="hand" aria-label="手刹">手刹</button><button data-key="brake" aria-label="刹车或倒车">刹车</button><button data-key="gas" aria-label="油门">油门</button></div></div>
+ <div id="prompt"></div>
+ <div id="count"></div>
+</div>
+<div id="photo" hidden>
+ <div id="drag"></div>
+ <div class="phototop"><strong>拍照模式</strong><button data-action="photo"><i data-i="close"></i>继续驾驶</button></div>
+ <div class="photoctrl">
+ <label>视角<input id="angle" type="range" min="-314" max="314" value="74"></label>
+ <label>高度<input id="height" type="range" min="55" max="950" value="175"></label>
+ <label>远近<input id="zoom" type="range" min="38" max="180" value="76"></label>
+ <button id="hidecar">隐藏车辆</button><button id="save"><i data-i="photo"></i>保存照片</button>
+ </div>
+</div>
+<dialog id="panel"><div class="heading"><h2 id="heading"></h2><button data-action="back" aria-label="关闭"><i data-i="close"></i></button></div>
+ <div id="itinerary" hidden>
+  <div id="mapStats"></div>
+  <div id="layoutMap">
+   <div id="routeGraph">
+    <canvas id="routeShape" width="968" height="616" aria-label="路线示意图"></canvas>
+    <div class="legend"><span>选中路段</span><span>桥梁</span><span>隧道</span><span>湿滑或砂石</span></div>
+   </div>
+   <div id="stops" aria-label="沿途八段"></div>
+  </div>
+  <canvas id="profile" width="1520" height="152" aria-label="相对高程曲线"></canvas>
+  <div id="mapActions"><button id="continueTrip" hidden>接上次行程</button><span id="mapTip"></span><button id="depart" class="primary">从这里出发</button></div>
+ </div>
+ <div id="help" hidden>
+ <dl><dt>加速</dt><dd>W 或 ↑</dd><dt>减速，停稳后倒车</dt><dd>S 或 ↓</dd><dt>向左、向右转向</dt><dd>A、D 或 ←、→</dd><dt>手刹</dt><dd>空格</dd><dt>切换驾驶视角</dt><dd>C</dd><dt>观景巡航</dt><dd>V</dd><dt>回到车道</dt><dd>R</dd><dt>拍照模式</dt><dd>P</dd><dt>声音开关</dt><dd>M</dd><dt>路线图</dt><dd>N</dd><dt>选路时打开车库</dt><dd>G</dd><dt>上一辆、下一辆</dt><dd>Q、E</dd><dt>暂停或继续</dt><dd>Esc</dd></dl>
+ <p>自由驾驶默认开启弯道辅助。按 V 或从暂停菜单开启观景巡航，车辆会在右侧车道跟车、减速和转弯，完成本圈时暂停。操作方向、油门、刹车或手刹即可接管。按 N 选择路段或接上次行程。</p><p>计时挑战使用独立赛道，从起点出发。通过七组黄旗后冲过终点，急弯前注意减速。撞到路肩或手动复位加时 2 秒。</p><p>车型与道路均为虚构。四条环线取景于中国山河，远景和地表纹理由 AI 辅助制作。游戏进度仅保存在本机浏览器。</p>
+ </div>
+ <div id="settings" hidden>
+ <label class="row" for="quality">画面质量<select id="quality"><option value="2">超清</option><option value="1">高清</option><option value="0">流畅</option></select></label>
+ <label class="row">驾驶视角<select id="view"><option value="seat">驾驶座</option><option value="chase">车尾跟随</option><option value="far">高位跟随</option><option value="nose">车头</option></select></label>
+ <p>高清和超清画质下，宽屏自由驾驶可在驾驶座看到实时后视镜。</p>
+ <label class="row">弯道辅助<input id="assist" type="checkbox"></label>
+ <label class="row">自由驾驶车流<select id="cars"><option value="3">繁忙</option><option value="2">日常</option><option value="1">舒缓</option><option value="0">关闭</option></select></label>
+ <label class="row">环境与引擎声音<input id="sound" type="checkbox"></label>
+ <label class="row">屏幕触控按键<input id="buttons" type="checkbox"></label>
+ <p>辅助和车流设置在下次出发时生效。关闭弯道辅助后需手动转向，每辆车的辅助和手动成绩分别保存。</p>
+ <button data-action="back" class="primary">完成</button></div>
+ <div id="pause" class="stack" hidden>
+ <button class="primary" data-action="resume">继续驾驶</button><button id="cruise" data-action="cruise">开启观景巡航</button><button data-action="restart">重新出发</button>
+ <button data-action="routeMap">路线图</button><button data-action="reset">回到车道</button><button data-action="settings">游戏设置</button><button data-action="help">驾驶指南</button><button data-action="home">返回选路</button>
+ </div>
+ <div id="finish" class="stack" hidden><strong id="time"></strong><p id="summary"></p><button class="primary" data-action="restart">再次挑战</button><button data-action="home">返回选路</button></div>
+</dialog>
+<div id="feedback" role="status"></div>
+<div id="load"><div><b>山河驰迹</b><p id="status">正在准备沿途风景…</p></div></div>
+<noscript>请启用 JavaScript 后打开游戏。</noscript>
+<script>__SCRIPT__</script></body></html>
+
+
